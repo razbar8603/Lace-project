@@ -23,4 +23,19 @@ def check_rows_and_cols(height, width, pattern, max_height, max_width):
         r_cols = (max_width // cols) * cols
 
     return (r_rows, r_cols)
-    
+
+def find_best_needle(target_area, needles_dict):
+    areas = sorted(needles_dict.keys())
+    left = 0
+    right = len(areas) - 1
+    best = ""
+
+    while left <= right:
+        mid = (left + right) // 2
+        if areas[mid] >= target_area:
+            best = needles_dict[areas[mid]]
+            right = mid - 1
+        else:
+            left = mid + 1
+
+    return best
