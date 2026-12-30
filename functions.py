@@ -2,7 +2,7 @@ from LACE_PATTERNS.LACE_PATTERNS import Patterns
 import main
 import dect
 
-def CHECK_ROWS_AND_COLS(X,Y,Pattern,Limited_X,Limited_Y):
+def check_rows_and_cols(X,Y,Pattern,Limited_X,Limited_Y):
     rows= Patterns[Pattern]["rows"]
     cols= Patterns[Pattern]["cols"]
     Limited_area = Limited_X * Limited_Y
