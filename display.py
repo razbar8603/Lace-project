@@ -12,4 +12,7 @@ def draw_pattern(pattern_name, height, width):
         row_str = ""
         for j in range(width):
             row_str = row_str + grid[i % base_height][j % base_width]
-        print(row_str)
+            result.append(row_str)
+            
+    return result
+        
