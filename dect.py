@@ -1,3 +1,4 @@
+# Yarn in cm for one stitch of each symbol
 Stitch_CM = {
     ".": 1.5,
     "-": 1.5,
@@ -7,10 +8,9 @@ Stitch_CM = {
     "^": 2.5,
 }
 
+# One unit of each pattern: every string is a row, every symbol is a stitch
 Patterns = {
     "diamond": {
-        "rows": 18,
-        "cols": 10,
         "grid": (
             "..........",
             "....O^O...",
@@ -34,8 +34,6 @@ Patterns = {
     },
 
     "waves": {
-        "rows": 10,
-        "cols": 17,
         "grid": (
             "-----------------",
             ".................",
@@ -50,8 +48,6 @@ Patterns = {
         ),
     },
     "leaves": {
-        "rows": 19,
-        "cols": 10,
         "grid": (
             r".O\./O../O",
             "..........",
@@ -75,8 +71,6 @@ Patterns = {
         ),
     },
     "flowers": {
-        "rows": 13,
-        "cols": 10,
         "grid": (
             r".O\..../O.",
             ".-..-.-..-",
@@ -95,6 +89,7 @@ Patterns = {
     },
 }
 
+# How much each needle multiplies the yarn, compared with the 2.5mm needle
 Needle_Areas = { "2.5mm": 1.0,
             "3.0mm": 1.2,
             "3.5mm": 1.4,

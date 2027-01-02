@@ -1,46 +1,56 @@
-from tkinter import Y, Scale
+"""
+Project: Lace Knitting Planner
+Authors: Raz Bar, Mishel Korenblit
+Course:  Computational Thinking, HIT
 
-from dect import Needle_Areas
+How to run:       python3 main.py
+How to run tests: python3 tests.py
+Environment:      Python 3.9.6, no extra libraries needed
+"""
+from dect import Needle_Areas, Patterns
 from functions import (
-    check_rows_and_cols,
+    check_valid_pattern,
+    check_number,
     find_best_needle,
     how_much_yarn,
+    pattern_yarn,
     draw_pattern,
 )
 
 while True:
-    PatternCH = input("Enter pattern (diamond / waves / leaves / flowers), or 'q' to quit: ")
+    PatternCH = check_valid_pattern()
     if PatternCH == "q":
         break
 
-    balls = int(input("How many yarn balls do you have? (1 ball = 400 cm): "))
-    Yarnlim = balls * 400
-
-    XCanvas = int(input("Canvas rows: "))
-    YCanvas = int(input("Canvas cols: "))
-    Area= XCanvas*YCanvas
-    target_factor = Yarnlim/Area
-    Rneedle= find_best_needle(target_factor, Needle_Areas)
-
-    if Yarnlim ==0:
-        LimX,LimY= XCanvas,YCanvas
+    balls = check_number("How many yarn balls do you have? (1 ball = 400 cm, 0 = no limit): ", 0)
+    if balls == 0:
+        Yarnlim = float("inf")  # no yarn yet, so there is no limit
     else:
-        max_area = Yarnlim/Needle_Areas[Rneedle]
-        if max_area >= Area:
-            LimX,LimY= XCanvas,YCanvas
-        else:
-            scale=(max_area/ Area)**0.5
-            LimX= int(XCanvas*scale)
-            LimY= int(YCanvas*scale)
+        Yarnlim = balls * 400
 
-    CheckCR = check_rows_and_cols(XCanvas,YCanvas,PatternCH,LimX,LimY)
-    if CheckCR is None:
-        print("Canvas or yarn limit is too small for even one pattern unit")
-        continue
-    Rrows,Rcols = CheckCR
+    # The canvas must fit at least one whole pattern unit
+    grid = Patterns[PatternCH]["grid"]
+    XCanvas = check_number("Canvas rows: ", len(grid))
+    YCanvas = check_number("Canvas cols: ", len(grid[0]))
 
-    YarnCheck= how_much_yarn(PatternCH,Yarnlim,Rrows,Rcols,Rneedle)
-    if YarnCheck>0:
-        print(f"chosen needle: {Rneedle} | Yarn used: {YarnCheck} cm")
-        draw_pattern(PatternCH, Rrows,Rcols)
+    # How many whole pattern units fit in the canvas
+    units_down = XCanvas // len(grid)
+    units_across = YCanvas // len(grid[0])
 
+    # The thickest needle factor our yarn allows for these units
+    base_yarn = pattern_yarn(PatternCH)
+    canvas_yarn = units_down * units_across * base_yarn
+    target_factor = Yarnlim / canvas_yarn
+    Rneedle = find_best_needle(target_factor, Needle_Areas)
+
+    # Canvas size rounded down to whole units
+    Rrows = units_down * len(grid)
+    Rcols = units_across * len(grid[0])
+
+    YarnCheck, newRow, newCol = how_much_yarn(PatternCH, base_yarn, Yarnlim, Rrows, Rcols, Rneedle)
+    if newRow < Rrows or newCol < Rcols:
+        print(f"Not enough yarn for {Rrows} rows x {Rcols} cols. The canvas was reduced to {newRow} rows x {newCol} cols.")
+
+    print(f"Chosen needle: {Rneedle} | Yarn used: {YarnCheck:.1f} cm | Canvas: {newRow} rows x {newCol} cols")
+    for row in draw_pattern(PatternCH, newRow, newCol):
+        print(row)

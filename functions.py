@@ -1,8 +1,46 @@
 from dect import Patterns, Stitch_CM, Needle_Areas
 
 
+def check_valid_pattern():
+    """
+    Asks the user for a pattern name until it is valid.
+    Gets: nothing (reads from the user).
+    Returns: the pattern name, or 'q' to quit.
+    Changes: nothing. Prints a message on a wrong name.
+    """
+    while True:
+        name = input("Enter pattern (diamond / waves / leaves / flowers), or 'q' to quit: ")
+        if name == "q" or name in Patterns:
+            return name
+        print("Unknown pattern. Please choose one from the list.")
+
+
+def check_number(message, minimum):
+    """
+    Asks the user for a whole number until it is valid.
+    Gets: message (the question to show), minimum (the smallest number allowed).
+    Returns: the number as an int.
+    Changes: nothing. Prints a message on a wrong input.
+    """
+    while True:
+        text = input(message)
+        try:
+            number = int(text)
+        except ValueError:
+            print("Please enter a whole number, for example 20.")
+            continue
+        if number >= minimum:
+            return number
+        print(f"The number is too small. The minimum is {minimum}.")
+
+
 def binary_check(options_dict, target):
-    """Finds the value of the smallest key >= target using binary search."""
+    """
+    Finds the smallest key that is >= target, using binary search.
+    Gets: options_dict (number keys), target (a number).
+    Returns: the value of that key, or None if no key is big enough.
+    Changes: nothing.
+    """
     values = sorted(options_dict.keys())
     left = 0
     right = len(values) - 1
@@ -19,6 +57,13 @@ def binary_check(options_dict, target):
     return best
 
 def find_max_canvas(pattern, Yarnlim,x ,y , unit_yarn):
+    """
+    Finds the canvas that uses the most yarn without passing the limit.
+    Gets: pattern name, Yarnlim (cm we have), x and y (the most units down
+          and across), unit_yarn (cm for one unit, with the needle factor).
+    Returns: yarn used in cm, rows, cols.
+    Changes: nothing.
+    """
     options_dict= {}
     for i in range(1,x+1):
         for j in range(1,y+1):
@@ -29,53 +74,45 @@ def find_max_canvas(pattern, Yarnlim,x ,y , unit_yarn):
             options_dict[leftover]= (cost,newrows, newcols)
 
     max_yarn, newrows, newcols = binary_check(options_dict, 0)
-    print(f"The amount of yarn is too big!,the maxinum the you can achive is {max_yarn}, and it is {newrows} rows and {newcols} cols ")
-    return max_yarn
-
-def check_rows_and_cols(X,Y,Pattern,Limited_X,Limited_Y):
-    rows= Patterns[Pattern]["rows"]
-    cols= Patterns[Pattern]["cols"]
-    Limited_area = Limited_X * Limited_Y
-
-    if X<rows:
-        Rrows= rows
-    else:
-        Rrows = (X // rows) * rows
-    if Y<cols:
-        Rcols=cols
-    else:
-        Rcols = (Y // cols)*cols
-
-    Rarea= Rrows*Rcols
-    if Rarea>Limited_area:
-        if Limited_X<rows or Limited_Y<cols:
-            return None
-        Rrows = (Limited_X // rows) * rows
-        Rcols = (Limited_Y // cols)*cols
-    return(Rrows,Rcols)
+    return max_yarn, newrows, newcols
 
 def find_best_needle(target_factor, needles_dict):
-    factors_to_needles = {factor:needle for needle, factor in needles_dict.items()}
-    best = binary_check(factors_to_needles, target_factor)
-    if best is None:
-       return ""
+    """
+    Finds the thickest needle we have enough yarn for.
+    Gets: target_factor (the biggest yarn factor allowed),
+          needles_dict (needle name -> yarn factor).
+    Returns: the needle name, or "2.5mm" (the thinnest) if none fits.
+    Changes: nothing.
+    """
+    best = "2.5mm"
+    for needle in needles_dict:
+        factor = needles_dict[needle]
+        if factor <= target_factor and factor > needles_dict[best]:
+            best = needle
     return best
 
-
-
-def how_much_yarn(pattern,Yarnlim,rows, cols,needle):
-    grid_yarn=0
-
-    for i in range(len(Patterns[pattern]["grid"])):
-        row=Patterns[pattern]["grid"][i]
+def pattern_yarn(pattern):
+    """
+    Calculates the yarn for one pattern unit, before the needle factor.
+    Gets: pattern name.
+    Returns: the yarn in cm.
+    Changes: nothing.
+    """
+    grid_yarn = 0
+    for row in Patterns[pattern]["grid"]:
         for point in row:
-            grid_yarn+=Stitch_CM[point]
+            grid_yarn += Stitch_CM[point]
+    return grid_yarn
 
-    unit_yarn=grid_yarn*Needle_Areas[needle]
-
-    if unit_yarn>Yarnlim:
-        print("the amount of yarn is too high!, consider switching pattern,needle or adding more yarn!")
-        return 0
+def how_much_yarn(pattern, base_yarn, Yarnlim, rows, cols, needle):
+    """
+    Calculates the yarn for the canvas, and shrinks it if there isn't enough.
+    Gets: pattern name, base_yarn (cm for one unit before the needle factor),
+          Yarnlim (cm we have), rows and cols of the canvas, needle name.
+    Returns: yarn used in cm, rows, cols (smaller if the canvas was shrunk).
+    Changes: nothing.
+    """
+    unit_yarn = base_yarn * Needle_Areas[needle]
 
     x= rows// len(Patterns[pattern]["grid"])
     y= cols// len(Patterns[pattern]["grid"][0])
@@ -85,33 +122,24 @@ def how_much_yarn(pattern,Yarnlim,rows, cols,needle):
         return find_max_canvas(pattern, Yarnlim, x, y, unit_yarn)
 
     else:
-        return yarn_area
-
+        return yarn_area, rows,cols
 
 def draw_pattern(pattern_name, height, width):
     """
-    Draws the lace pattern on a height x width grid using i (rows) and j (cols).
+    Builds the drawing by repeating the pattern over the canvas.
+    Gets: pattern name, height (rows), width (cols).
+    Returns: a list of strings, one for each row.
+    Changes: nothing.
     """
     grid = Patterns[pattern_name]["grid"]
     base_height = len(grid)
     base_width = len(grid[0])
+    result = []
 
     for i in range(height):
         row_str = ""
         for j in range(width):
             row_str = row_str + grid[i % base_height][j % base_width]
-        print(row_str)
+        result.append(row_str)
 
-    ## alpha 
-            #max_units = Yarnlim // unit_yarn 
-        #if max_units>=y:
-        #    new_x=max_units//y
-        #    new_y=y
-        #else:
-        #    new_x=1
-        #    new_y=max_units
-        #max_yarn = new_x * new_y * unit_yarn
-        #newrows = new_x * len(Patterns[pattern]["grid"]) 
-        #newcols = new_y * len(Patterns[pattern]["grid"][0])
-        #print(f"The amount of yarn is too big!,the maxinum the you can achive is {max_yarn}, and it is {newrows} rows and {newcols} cols ")
-        #return(max_yarn)
+    return result
