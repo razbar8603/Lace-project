@@ -1,6 +1,29 @@
 from dect import Patterns, Stitch_CM, Needle_Areas
 
 
+def check_valid_pattern():
+    """Asks for a pattern until the name is valid. Returns the name, or 'q' to quit."""
+    while True:
+        name = input("Enter pattern (diamond / waves / leaves / flowers), or 'q' to quit: ")
+        if name == "q" or name in Patterns:
+            return name
+        print("Unknown pattern. Please choose one from the list.")
+
+
+def check_number(message, minimum):
+    """Asks for a whole number until it is at least minimum. Returns it as an int."""
+    while True:
+        text = input(message)
+        try:
+            number = int(text)
+        except ValueError:
+            print("Please enter a whole number, for example 20.")
+            continue
+        if number >= minimum:
+            return number
+        print(f"The number is too small. The minimum is {minimum}.")
+
+
 def binary_check(options_dict, target):
     """Finds the value of the smallest key >= target using binary search."""
     values = sorted(options_dict.keys())
@@ -49,10 +72,6 @@ def pattern_yarn(pattern):
 
 def how_much_yarn(pattern, base_yarn, Yarnlim, rows, cols, needle):
     unit_yarn = base_yarn * Needle_Areas[needle]
-
-    if unit_yarn>Yarnlim:
-        print("the amount of yarn is too high!, consider switching pattern,needle or adding more yarn!")
-        return 0, 0, 0
 
     x= rows// len(Patterns[pattern]["grid"])
     y= cols// len(Patterns[pattern]["grid"][0])
