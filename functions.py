@@ -2,7 +2,12 @@ from dect import Patterns, Stitch_CM, Needle_Areas
 
 
 def check_valid_pattern():
-    """Asks for a pattern until the name is valid. Returns the name, or 'q' to quit."""
+    """
+    Asks the user for a pattern name until it is valid.
+    Gets: nothing (reads from the user).
+    Returns: the pattern name, or 'q' to quit.
+    Changes: nothing. Prints a message on a wrong name.
+    """
     while True:
         name = input("Enter pattern (diamond / waves / leaves / flowers), or 'q' to quit: ")
         if name == "q" or name in Patterns:
@@ -11,7 +16,12 @@ def check_valid_pattern():
 
 
 def check_number(message, minimum):
-    """Asks for a whole number until it is at least minimum. Returns it as an int."""
+    """
+    Asks the user for a whole number until it is valid.
+    Gets: message (the question to show), minimum (the smallest number allowed).
+    Returns: the number as an int.
+    Changes: nothing. Prints a message on a wrong input.
+    """
     while True:
         text = input(message)
         try:
@@ -25,7 +35,12 @@ def check_number(message, minimum):
 
 
 def binary_check(options_dict, target):
-    """Finds the value of the smallest key >= target using binary search."""
+    """
+    Finds the smallest key that is >= target, using binary search.
+    Gets: options_dict (number keys), target (a number).
+    Returns: the value of that key, or None if no key is big enough.
+    Changes: nothing.
+    """
     values = sorted(options_dict.keys())
     left = 0
     right = len(values) - 1
@@ -42,6 +57,13 @@ def binary_check(options_dict, target):
     return best
 
 def find_max_canvas(pattern, Yarnlim,x ,y , unit_yarn):
+    """
+    Finds the canvas that uses the most yarn without passing the limit.
+    Gets: pattern name, Yarnlim (cm we have), x and y (the most units down
+          and across), unit_yarn (cm for one unit, with the needle factor).
+    Returns: yarn used in cm, rows, cols.
+    Changes: nothing.
+    """
     options_dict= {}
     for i in range(1,x+1):
         for j in range(1,y+1):
@@ -52,10 +74,16 @@ def find_max_canvas(pattern, Yarnlim,x ,y , unit_yarn):
             options_dict[leftover]= (cost,newrows, newcols)
 
     max_yarn, newrows, newcols = binary_check(options_dict, 0)
-    print(f"The amount of yarn is too big!,the maxinum the you can achive is {max_yarn}, and it is {newrows} rows and {newcols} cols ")
     return max_yarn, newrows, newcols
 
 def find_best_needle(target_factor, needles_dict):
+    """
+    Finds the thickest needle we have enough yarn for.
+    Gets: target_factor (the biggest yarn factor allowed),
+          needles_dict (needle name -> yarn factor).
+    Returns: the needle name, or "2.5mm" (the thinnest) if none fits.
+    Changes: nothing.
+    """
     best = "2.5mm"
     for needle in needles_dict:
         factor = needles_dict[needle]
@@ -64,6 +92,12 @@ def find_best_needle(target_factor, needles_dict):
     return best
 
 def pattern_yarn(pattern):
+    """
+    Calculates the yarn for one pattern unit, before the needle factor.
+    Gets: pattern name.
+    Returns: the yarn in cm.
+    Changes: nothing.
+    """
     grid_yarn = 0
     for row in Patterns[pattern]["grid"]:
         for point in row:
@@ -71,6 +105,13 @@ def pattern_yarn(pattern):
     return grid_yarn
 
 def how_much_yarn(pattern, base_yarn, Yarnlim, rows, cols, needle):
+    """
+    Calculates the yarn for the canvas, and shrinks it if there isn't enough.
+    Gets: pattern name, base_yarn (cm for one unit before the needle factor),
+          Yarnlim (cm we have), rows and cols of the canvas, needle name.
+    Returns: yarn used in cm, rows, cols (smaller if the canvas was shrunk).
+    Changes: nothing.
+    """
     unit_yarn = base_yarn * Needle_Areas[needle]
 
     x= rows// len(Patterns[pattern]["grid"])
@@ -85,14 +126,20 @@ def how_much_yarn(pattern, base_yarn, Yarnlim, rows, cols, needle):
 
 def draw_pattern(pattern_name, height, width):
     """
-    Draws the lace pattern on a height x width grid using i (rows) and j (cols).
+    Builds the drawing by repeating the pattern over the canvas.
+    Gets: pattern name, height (rows), width (cols).
+    Returns: a list of strings, one for each row.
+    Changes: nothing.
     """
     grid = Patterns[pattern_name]["grid"]
     base_height = len(grid)
     base_width = len(grid[0])
+    result = []
 
     for i in range(height):
         row_str = ""
         for j in range(width):
             row_str = row_str + grid[i % base_height][j % base_width]
-        print(row_str)
+        result.append(row_str)
+
+    return result

@@ -1,3 +1,12 @@
+"""
+Project: Lace Knitting Planner
+Authors: Raz Bar, Mishel Korenblit
+Course:  Computational Thinking, HIT
+
+How to run:       python3 main.py
+How to run tests: python3 tests.py
+Environment:      Python 3.9.6, no extra libraries needed
+"""
 from dect import Needle_Areas, Patterns
 from functions import (
     check_valid_pattern,
@@ -39,6 +48,9 @@ while True:
     Rcols = units_across * len(grid[0])
 
     YarnCheck, newRow, newCol = how_much_yarn(PatternCH, base_yarn, Yarnlim, Rrows, Rcols, Rneedle)
-    print(f"chosen needle: {Rneedle} | Yarn used: {YarnCheck} cm")
-    draw_pattern(PatternCH, newRow,newCol)
+    if newRow < Rrows or newCol < Rcols:
+        print(f"Not enough yarn for {Rrows} rows x {Rcols} cols. The canvas was reduced to {newRow} rows x {newCol} cols.")
 
+    print(f"Chosen needle: {Rneedle} | Yarn used: {YarnCheck:.1f} cm | Canvas: {newRow} rows x {newCol} cols")
+    for row in draw_pattern(PatternCH, newRow, newCol):
+        print(row)
